@@ -1,0 +1,179 @@
+RELATÓRIO TÉCNICO - TRABALHO DE ESTRUTURA DE DADOS
+Disciplina: Estrutura de Dados
+Tema: Sistema de Gerenciamento de Fila de Atendimento Remoto - Blua/Care Plus
+
+================================================================
+
+1. INTRODUÇÃO
+
+Esse projeto foi desenvolvido pra simular a fila de atendimento de uma plataforma de saúde digital. A escolha pelo Blua/Care Plus foi porque é uma plataforma real de telemedicina, e dá pra imaginar bem como uma fila de pacientes funcionaria nesse contexto.
+
+O objetivo principal era praticar as estruturas de fila e pilha, mas implementando tudo do zero com listas encadeadas, sem usar nada pronto do C.
+
+================================================================
+
+2. ESTRUTURAS DE DADOS UTILIZADAS
+
+2.1 LISTA ENCADEADA
+
+A base de tudo foi a lista encadeada. Cada nó armazena os dados de um paciente e um ponteiro pro próximo nó. Isso permitiu implementar tanto a fila quanto a pilha sem precisar de arrays de tamanho fixo.
+
+Vantagem principal: o tamanho é dinâmico. A fila cresce conforme chegam pacientes e diminui quando são atendidos, sem desperdiçar memória.
+
+Cada nó tem essa estrutura:
+
+    struct No {
+        Paciente paciente;
+        struct No *prox;
+    }
+
+---
+
+2.2 FILA (FIFO - First In, First Out)
+
+Usada em duas situações:
+- Fila de pacientes normais
+- Fila de emergências (separada, com prioridade de atendimento)
+
+A estrutura mantém dois ponteiros: um pra frente (quem será atendido primeiro) e um pro fundo (onde o próximo a chegar vai entrar). Isso permite que as duas operações principais sejam O(1):
+
+ENQUEUE (inserir):
+- Cria um novo nó
+- Conecta no fundo da fila
+- Atualiza o ponteiro de fundo
+- Complexidade: O(1)
+
+    [frente] -> [A] -> [B] -> [C] <- [fundo]
+    Inserindo D:
+    [frente] -> [A] -> [B] -> [C] -> [D] <- [fundo]
+
+DEQUEUE (remover):
+- Salva o nó da frente
+- Move o ponteiro frente pra frente->prox
+- Libera o nó antigo
+- Complexidade: O(1)
+
+    [frente] -> [A] -> [B] -> [C] <- [fundo]
+    Remove A:
+    [frente] -> [B] -> [C] <- [fundo]
+
+PEEK (espiar):
+- Só retorna paciente da frente sem remover
+- Complexidade: O(1)
+
+---
+
+2.3 PILHA (LIFO - Last In, First Out)
+
+Usada em duas situações:
+- Histórico de atendimentos (o último atendido aparece primeiro)
+- Cancelamentos (permite desfazer o último cancelamento)
+
+A pilha mantém apenas um ponteiro: o topo. Toda inserção e remoção acontece no topo.
+
+PUSH (empilhar):
+- Cria um novo nó
+- Aponta o prox do novo nó pro topo atual
+- Atualiza o topo pro novo nó
+- Complexidade: O(1)
+
+    Antes:  [topo] -> [C] -> [B] -> [A] -> NULL
+    Push D: [topo] -> [D] -> [C] -> [B] -> [A] -> NULL
+
+POP (desempilhar):
+- Salva o nó do topo
+- Move o topo pra topo->prox
+- Libera o nó antigo
+- Complexidade: O(1)
+
+    Antes:  [topo] -> [D] -> [C] -> [B] -> [A] -> NULL
+    Pop:    [topo] -> [C] -> [B] -> [A] -> NULL  (retorna D)
+
+PEEK:
+- Retorna o paciente no topo sem remover
+- Complexidade: O(1)
+
+================================================================
+
+3. DIAGRAMA SIMPLIFICADO DO SISTEMA
+
+    ENTRADA
+       |
+       v
+  [Emergência?]---SIM---> [Fila Emergência]---\
+       |                                       |
+      NÃO                                      v
+       |                               [ATENDIMENTO]
+       v                                       |
+  [Fila Normal]------------------------------> |
+                                               v
+                                        [Pilha Histórico]
+
+  CANCELAMENTO:
+  [Fila Normal] --dequeue--> [Paciente cancelado] --push--> [Pilha Cancelados]
+
+  DESFAZER:
+  [Pilha Cancelados] --pop--> [Paciente recuperado] --enqueue--> [Fila Normal]
+
+================================================================
+
+4. COMPLEXIDADE DAS OPERAÇÕES
+
+Operação    | Estrutura | Complexidade | Motivo
+------------|-----------|--------------|-----------------------------
+enqueue     | Fila      | O(1)         | Ponteiro direto pro fundo
+dequeue     | Fila      | O(1)         | Remove sempre da frente
+peek (fila) | Fila      | O(1)         | Acesso direto à frente
+push        | Pilha     | O(1)         | Insere sempre no topo
+pop         | Pilha     | O(1)         | Remove sempre do topo
+peek (pilha)| Pilha     | O(1)         | Acesso direto ao topo
+is_empty    | Ambas     | O(1)         | Checa ponteiro = NULL
+
+Exibição da fila/pilha completa é O(n), mas isso é só pra mostrar na tela.
+
+================================================================
+
+5. DECISÕES DE PROJETO
+
+5.1 Por que listas encadeadas e não arrays?
+
+Com arrays, a fila teria tamanho fixo definido na hora de compilar. Com lista encadeada, a fila cresce dinamicamente conforme chegam pacientes. Em uma plataforma real, você nunca sabe quantos pacientes vão aparecer.
+
+Além disso, no array circular (a alternativa com array) tem mais complexidade de implementação com os índices de início e fim. A lista encadeada ficou mais simples de entender.
+
+5.2 Por que duas filas separadas (normal e emergência)?
+
+A solução mais simples de prioridade com duas filas: sempre que tem alguém na fila de emergência, ele é atendido antes. Não precisou de fila de prioridade complexa (heap), o que seria exagero pra esse contexto.
+
+5.3 Tudo em um arquivo
+
+O código ficou em um único main.c pra facilitar a compilação online (OnlineGDB) e a entrega. Pra um projeto maior, o ideal seria separar em fila.h, pilha.h e main.c, mas aqui não era necessário.
+
+================================================================
+
+6. CENÁRIOS DEMONSTRADOS
+
+Cenário 1 - Fila normal com vários pacientes
+  Três pacientes entram na fila normal. O sistema mostra quem será
+  atendido primeiro (peek) e depois realiza o atendimento dos dois
+  primeiros, que vão pro histórico.
+
+Cenário 2 - Emergência fura a fila
+  Um paciente normal está esperando. Chega uma emergência. Ao
+  atender o próximo, o sistema identifica que tem emergência e
+  atende o Joao Pedro antes da Ana Paula, mesmo ela tendo chegado antes.
+
+Cenário 3 - Cancelamento e desfazer
+  Dois pacientes na fila. O primeiro é cancelado (vai pra pilha de
+  cancelados). Em seguida, o cancelamento é desfeito: o paciente
+  volta pra frente da fila.
+
+================================================================
+
+7. CONCLUSÃO
+
+O projeto conseguiu implementar todas as operações pedidas usando apenas listas encadeadas, sem bibliotecas externas. As complexidades O(1) foram alcançadas nas operações principais mantendo ponteiros estratégicos (frente/fundo na fila, topo na pilha).
+
+A simulação da plataforma Blua/Care Plus ficou bem próxima de como funcionaria uma fila real com prioridade de emergências, histórico de atendimentos e possibilidade de desfazer ações.
+
+================================================================

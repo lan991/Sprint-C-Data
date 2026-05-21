@@ -1,0 +1,252 @@
+================================================================
+EXEMPLOS DE EXECUÇÃO NO TERMINAL
+Sistema de Fila - Blua / Care Plus
+================================================================
+
+--- SAÍDA DOS CENÁRIOS AUTOMÁTICOS ---
+
+========================================
+   SISTEMA DE FILA - BLUA / CARE PLUS
+========================================
+
+Bem-vindo ao sistema de filas da plataforma Blua/Care Plus!
+
+>>> Executando cenarios de demonstracao...
+
+
+=== CENARIO 1: Chegada de pacientes normais e atendimento ===
+-> Carlos entrou na fila normal
+-> Mariana entrou na fila normal
+-> Roberto entrou na fila normal
+
+Proximo a ser atendido: Carlos Souza
+
+Atendendo...
+
+[NORMAL] Atendendo proximo paciente:
+  Nome   : Carlos Souza
+  Idade  : 35 anos
+  Motivo : Dor de cabeca frequente
+  Nivel  : normal
+
+Atendimento registrado no historico.
+
+[NORMAL] Atendendo proximo paciente:
+  Nome   : Mariana Lima
+  Idade  : 28 anos
+  Motivo : Consulta de rotina
+  Nivel  : normal
+
+Atendimento registrado no historico.
+
+
+=== CENARIO 2: Emergencia chega e fura a fila ===
+-> Ana Paula entrou na fila normal
+-> EMERGENCIA: Joao Pedro entrou com prioridade!
+
+Atendendo o proximo (emergencia tem prioridade):
+
+[EMERGENCIA] Atendendo paciente prioritario:
+  Nome   : Joao Pedro
+  Idade  : 67 anos
+  Motivo : Dor no peito intensa
+  Nivel  : emergencia
+
+Atendimento registrado no historico.
+
+Agora atende o normal:
+
+[NORMAL] Atendendo proximo paciente:
+  Nome   : Roberto Alves
+  Idade  : 52 anos
+  Motivo : Pressao alta
+  Nivel  : normal
+
+Atendimento registrado no historico.
+
+
+=== CENARIO 3: Cancelamento e desfazer ===
+-> Fernanda entrou na fila
+-> Lucas entrou na fila
+
+Cancelando o proximo paciente da fila normal...
+Cancelado: Ana Paula
+
+Desfazendo cancelamento...
+Paciente Ana Paula voltou para a fila!
+Fila normal agora tem 3 paciente(s)
+
+>>> Cenarios concluidos. Iniciando menu interativo...
+
+Pressione ENTER para continuar...
+
+
+--- EXEMPLO: ADICIONAR EMERGÊNCIA (Opção 2) ---
+
+========================================
+   SISTEMA DE FILA - BLUA / CARE PLUS
+========================================
+
+--- MENU ---
+1 - Adicionar paciente normal
+2 - Adicionar emergencia
+3 - Atender proximo paciente
+4 - Mostrar filas
+5 - Mostrar historico
+6 - Cancelar ultimo paciente (normal)
+7 - Desfazer cancelamento
+0 - Sair
+Opcao: 2
+
+========================================
+ADICIONAR EMERGENCIA
+  Nome do paciente: Maria Aparecida
+  Idade: 71
+  Motivo da consulta: Falta de ar e tontura
+
+EMERGENCIA adicionada! Fila de emergencia: 1 paciente(s)
+
+Pressione ENTER para continuar...
+
+
+--- EXEMPLO: MOSTRAR FILAS (Opção 4) ---
+
+========================================
+   SISTEMA DE FILA - BLUA / CARE PLUS
+========================================
+
+--- MENU ---
+Opcao: 4
+
+========================================
+SITUACAO ATUAL DAS FILAS
+
+--- FILA DE EMERGENCIA (1 paciente(s)) ---
+
+  [1]
+  Nome   : Maria Aparecida
+  Idade  : 71 anos
+  Motivo : Falta de ar e tontura
+  Nivel  : emergencia
+
+--- FILA NORMAL (1 paciente(s)) ---
+
+  [1]
+  Nome   : Lucas Mendes
+  Idade  : 22 anos
+  Motivo : Febre persistente
+  Nivel  : normal
+
+Pressione ENTER para continuar...
+
+
+--- EXEMPLO: MOSTRAR HISTÓRICO (Opção 5) ---
+
+========================================
+HISTORICO DE ATENDIMENTOS
+
+--- HISTORICO DE ATENDIMENTOS (4 registro(s)) ---
+
+  [1] (mais recente primeiro)
+  Nome   : Roberto Alves
+  Idade  : 52 anos
+  Motivo : Pressao alta
+  Nivel  : normal
+
+  [2] (mais recente primeiro)
+  Nome   : Joao Pedro
+  Idade  : 67 anos
+  Motivo : Dor no peito intensa
+  Nivel  : emergencia
+
+  [3] (mais recente primeiro)
+  Nome   : Mariana Lima
+  Idade  : 28 anos
+  Motivo : Consulta de rotina
+  Nivel  : normal
+
+  [4] (mais recente primeiro)
+  Nome   : Carlos Souza
+  Idade  : 35 anos
+  Motivo : Dor de cabeca frequente
+  Nivel  : normal
+
+Pressione ENTER para continuar...
+
+
+================================================================
+ROTEIRO DE APRESENTAÇÃO EM VÍDEO (3 a 5 minutos)
+================================================================
+
+PARTE 1 — INTRODUÇÃO (30 segundos)
+--------------------------------------
+"Boa tarde, vou apresentar o meu projeto de Estrutura de Dados,
+que é um sistema de gerenciamento de fila de atendimento baseado
+na plataforma Blua da Care Plus.
+
+A ideia é simular como os pacientes entrariam numa fila de
+telemedicina, com suporte a emergências prioritárias, histórico
+de consultas e cancelamentos com desfazer."
+
+
+PARTE 2 — EXPLICAR AS ESTRUTURAS (1 minuto)
+----------------------------------------------
+"O sistema usa duas estruturas principais, ambas implementadas
+com lista encadeada do zero:
+
+A FILA (FIFO) — o primeiro a chegar é o primeiro a ser atendido.
+Eu tenho duas filas: uma pra pacientes normais e outra pra
+emergências. A fila de emergência sempre tem prioridade.
+
+A PILHA (LIFO) — o último a entrar é o primeiro a sair.
+Uso a pilha em dois lugares: no histórico de atendimentos,
+onde o atendimento mais recente aparece primeiro, e nos
+cancelamentos, pra poder desfazer o último cancelamento feito.
+
+Todas as operações principais — enqueue, dequeue, push, pop,
+peek e is_empty — têm complexidade O(1)."
+
+
+PARTE 3 — MOSTRAR OS CENÁRIOS (1 min 30 seg)
+----------------------------------------------
+[Mostrar a tela rodando o programa]
+
+"Quando o programa inicia, ele roda 3 cenários de demonstração.
+
+No cenário 1, três pacientes entram na fila normal. O peek
+mostra quem é o próximo sem tirar da fila, e os dois primeiros
+são atendidos.
+
+No cenário 2, a emergência entra em ação. Mesmo com a Ana Paula
+esperando antes, o Joao Pedro chega com uma emergência de dor
+no peito e é atendido primeiro. Isso porque a função
+atenderProximo sempre verifica a fila de emergência antes.
+
+No cenário 3, um paciente é cancelado — ele vai pra pilha de
+cancelados — e depois o cancelamento é desfeito, colocando ele
+de volta na frente da fila."
+
+
+PARTE 4 — DEMONSTRAR O MENU (1 minuto)
+-----------------------------------------
+[Usar o menu ao vivo ou mostrar a saída]
+
+"Depois dos cenários, o menu interativo fica disponível.
+Vou mostrar rapidinho as opções de adicionar emergência,
+mostrar as filas e o histórico."
+
+[Navegar pelo menu mostrando as opções 2, 4 e 5]
+
+
+PARTE 5 — ENCERRAMENTO (30 segundos)
+--------------------------------------
+"O código foi escrito em C puro, compila com GCC sem warnings
+e funciona no OnlineGDB também.
+
+As estruturas foram escolhidas por serem eficientes e dinâmicas:
+sem tamanho fixo, sem desperdício de memória, e com operações
+O(1) nas inserções e remoções.
+
+É isso, obrigado!"
+
+================================================================
